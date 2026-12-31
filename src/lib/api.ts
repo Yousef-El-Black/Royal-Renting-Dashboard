@@ -1,9 +1,10 @@
 import { currentLanguage } from "./language";
 import { translateServer } from "./serverMessages";
 
-const BASE = (
-  import.meta.env.VITE_API_URL ?? "http://localhost:3000/api"
-).replace(/\/+$/, "");
+const ADDRESS =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? "http://localhost:3000/api" : "");
+const BASE = ADDRESS.replace(/\/+$/, "");
 const STORAGE_KEY = "royal-rent-session";
 
 type Tokens = { accessToken: string; refreshToken: string };
@@ -77,6 +78,9 @@ const readError = async (response: Response) => {
 };
 
 const send = async (path: string, init: RequestInit, token?: string) => {
+  if (!BASE) {
+    throw new ApiError(0, translateServer("VITE_API_URL is not set"));
+  }
   const headers = new Headers(init.headers);
   headers.set("X-Locale", currentLanguage());
   if (token) headers.set("Authorization", `Bearer ${token}`);

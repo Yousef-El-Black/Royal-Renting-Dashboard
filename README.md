@@ -33,7 +33,8 @@ the code shows in the server's log (not in production).
 ## Deploy it
 
 1. Set `VITE_API_URL` to the live server, such as `https://api.example.com/api`,
-   before building. It becomes part of the build, which stops without it.
+   before building. It becomes part of the build. Without it, signing in
+   says that it is missing.
 2. Build with `npm run build` and publish `dist`. Vercel does both by itself.
    On Hostinger and other Apache hosts, `public/.htaccess` sends every address
    that isn't a file to `index.html`. Elsewhere, set that up on the host.

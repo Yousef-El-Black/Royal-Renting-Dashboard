@@ -2,6 +2,8 @@ import { currentLanguage } from "./language";
 
 // The server explains errors in English. These are the ones staff can meet.
 const ARABIC: Record<string, string> = {
+  "VITE_API_URL is not set":
+    "عنوان السيرفر غير مضبوط. أضف VITE_API_URL ثم انشر الداشبورد من جديد",
   "Can't reach the server":
     "تعذر الاتصال بالسيرفر. تحقق من الإنترنت وحاول مرة أخرى",
   "Something went wrong": "حدث خطأ. حاول مرة أخرى",
