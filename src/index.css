@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/* Colours, corners and fonts of the Figma design. */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-ink: #0b0b0a;
+  --color-muted: #5a574f;
+  --color-icon: #7c786f;
+  --color-line: #e7e5df;
+  --color-line-strong: #d3d0c8;
+  --color-subtle: #fafaf8;
+  --color-surface: #f4f3ef;
+  --color-success: #1f9d55;
+  --color-success-soft: #e7f6ee;
+  --color-warning: #d97706;
+  --color-warning-soft: #fef3e2;
+  --color-info: #2563eb;
+  --color-info-soft: #e8f0fe;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fdecec;
+  --color-gold: #b08d57;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+
+  --font-sans: "Inter", "Tajawal", system-ui, sans-serif;
+  --font-title: "Playfair Display", "Tajawal", serif;
+
+  --text-caption: 12px;
+  --text-caption--line-height: 18px;
+  --text-body: 14px;
+  --text-body--line-height: 21px;
+  --text-action: 15px;
+  --text-action--line-height: 21px;
+  --text-title: 20px;
+  --text-title--line-height: 29px;
+  --text-heading: 24px;
+  --text-heading--line-height: 33px;
+  --text-price: 22px;
+  --text-price--line-height: 30px;
+
+  --breakpoint-lg: 1080px;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: var(--color-white);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Arabic: Tajawal first, so that numbers match the words around them. */
+  html[lang="ar"] {
+    --font-sans: "Tajawal", "Inter", system-ui, sans-serif;
+    --font-title: "Tajawal", serif;
+  }
+  body {
+    font-size: 14px;
+    line-height: 21px;
+  }
+  button,
+  [role="button"],
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  ::placeholder {
+    color: var(--color-icon);
+    opacity: 1;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
