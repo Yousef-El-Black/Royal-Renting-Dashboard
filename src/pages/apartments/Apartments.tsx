@@ -219,6 +219,8 @@ const Apartments = () => {
                         </Link>
                         <span className="block text-caption text-muted">
                           {area(row)}
+                          {row.draft &&
+                            ` · ${t("Unpublished changes", "تعديلات لم تُنشر")}`}
                         </span>
                       </span>
                     </span>
@@ -297,6 +299,9 @@ const Apartments = () => {
                       occupancy && <Badge>{occupancy.get(row._id) ?? 0}%</Badge>
                     }
                     start={area(row)}
+                    foot={
+                      row.draft && t("Unpublished changes", "تعديلات لم تُنشر")
+                    }
                     end={t(
                       `${money(row.price)} / night`,
                       `${money(row.price)} / الليلة`,

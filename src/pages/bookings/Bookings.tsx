@@ -20,6 +20,7 @@ import { useGet } from "../../lib/data";
 import { useI18n } from "../../lib/i18n";
 import {
   BOOKING_STAGES,
+  ID_STATUSES,
   OPEN_CHANGES,
   PAYMENT_METHODS,
 } from "../../lib/labels";
@@ -151,7 +152,7 @@ const Bookings = () => {
               rows={bookings}
               id={(row) => row._id}
               href={(row) => `/bookings/${row._id}`}
-              minWidth={940}
+              minWidth={1040}
               columns={[
                 {
                   title: t("Booking no.", "رقم الحجز"),
@@ -191,6 +192,16 @@ const Bookings = () => {
                     row.paymentMethod
                       ? label(PAYMENT_METHODS[row.paymentMethod])
                       : "–",
+                },
+                {
+                  title: t("ID", "الهوية"),
+                  width: "110px",
+                  cell: (row) =>
+                    row.idStatus ? (
+                      <StatusBadge status={ID_STATUSES[row.idStatus]} />
+                    ) : (
+                      "–"
+                    ),
                 },
                 {
                   title: t("Status", "الحالة"),

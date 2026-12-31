@@ -17,7 +17,7 @@ npm run dev            # http://localhost:5173
 
 The first account comes from the server: run
 `npm run create-admin -- you@example.com "Your name"` there, then open
-`/set-password?token=...` here with the token it prints. Everyone else is invited
+the link it prints. Everyone else is invited
 from "Team and permissions".
 
 Signing in asks for a code sent by email. Until the server has an SMTP account,
@@ -33,11 +33,14 @@ the code shows in the server's log (not in production).
 ## Deploy it
 
 1. Set `VITE_API_URL` to the live server, such as `https://api.example.com/api`,
-   before building. It becomes part of the build.
+   before building. It becomes part of the build, which stops without it.
 2. Build with `npm run build` and publish `dist`. Vercel does both by itself.
-   On another host, send every address that isn't a file to `index.html`.
+   On Hostinger and other Apache hosts, `public/.htaccess` sends every address
+   that isn't a file to `index.html`. Elsewhere, set that up on the host.
 3. On the server, set `STAFF_PASSWORD_URL` to
    `https://<dashboard address>/set-password`, so that invitation links open here.
+4. Open `https://<server address>/api/health`. It says `connected` when the
+   server reaches its database.
 
 ## Where things are
 

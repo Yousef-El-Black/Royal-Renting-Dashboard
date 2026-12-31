@@ -97,6 +97,8 @@ export type Booking = {
   guestId: string | null;
   guestName: string;
   guestPhone: string;
+  // Null for guests without an account, who can't upload an ID.
+  idStatus?: IdStatus | null;
 };
 export type BookingDetails = Booking & {
   nights: { date: string; price: number }[];
@@ -258,6 +260,8 @@ export type Apartment = {
   ratingAverage: number;
   ratingCount: number;
   updatedAt: string;
+  // Changes that aren't in the app yet. The list has no "apartment" in it.
+  draft?: { savedBy: string; savedAt: string; apartment?: Apartment } | null;
 };
 
 export type Area = {
