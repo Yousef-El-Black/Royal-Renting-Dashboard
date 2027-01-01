@@ -2,6 +2,8 @@ import { currentLanguage } from "./language";
 
 // The server explains errors in English. These are the ones staff can meet.
 const ARABIC: Record<string, string> = {
+  "VITE_API_URL is not set":
+    "عنوان السيرفر غير مضبوط. أضف VITE_API_URL ثم انشر الداشبورد من جديد",
   "Can't reach the server":
     "تعذر الاتصال بالسيرفر. تحقق من الإنترنت وحاول مرة أخرى",
   "Something went wrong": "حدث خطأ. حاول مرة أخرى",
@@ -28,6 +30,10 @@ const ARABIC: Record<string, string> = {
   "You don't have access to approve refunds":
     "ليست لديك صلاحية الموافقة على الاسترداد",
   "Amenity not found": "الميزة غير موجودة",
+  "There is no draft to publish": "لا توجد مسودة لنشرها",
+  "This area doesn't exist": "هذه المنطقة لم تعد موجودة",
+  "One of the amenities doesn't exist": "إحدى المميزات لم تعد موجودة",
+  "Upload the photo before adding it": "ارفع الصورة قبل إضافتها",
   "Apartment not found": "الشقة غير موجودة",
   "Area not found": "المنطقة غير موجودة",
   "Booking not found": "الحجز غير موجود",

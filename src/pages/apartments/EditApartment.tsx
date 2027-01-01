@@ -17,6 +17,7 @@ import {
   Divider,
   Load,
   Loading,
+  Notice,
   Pills,
 } from "../../components/ui";
 import { Page } from "../../layout/Page";
@@ -35,6 +36,7 @@ import type {
   Room,
   Season,
 } from "../../lib/types";
+import { useToast } from "../../components/Toast";
 import { useApartmentTitle } from "./Apartments";
 
 type Numbers = Record<
@@ -599,17 +601,19 @@ const Visibility = ({ form, set }: Part) => {
 };
 
 const Editor = ({ apartment }: { apartment?: Apartment }) => {
-  const { t } = useI18n();
+  const { t, moment } = useI18n();
+  const toast = useToast();
   const navigate = useNavigate();
+  const draft = apartment?.draft;
   const [form, setForm] = useState<Form>(() =>
-    apartment ? toForm(apartment) : NEW,
+    apartment ? toForm(draft?.apartment ?? apartment) : NEW,
   );
   const [deleting, setDeleting] = useState(false);
   const set = (change: Partial<Form>) =>
     setForm((old) => ({ ...old, ...change }));
   const [section, setSection] = useState("details");
   const save = useSave(
-    async () => {
+    async (publish: boolean) => {
       const body = toBody({
         ...form,
         details: form.details.map((detail) => ({
@@ -618,22 +622,43 @@ const Editor = ({ apartment }: { apartment?: Apartment }) => {
         })),
       });
       if (apartment) {
-        await api.put(`/apartments/${apartment._id}`, body);
-        return apartment._id;
+        const path = `/apartments/${apartment._id}`;
+        if (publish && !draft) {
+          await api.put(path, body);
+        } else {
+          // The server keeps no draft when nothing differs from the app.
+          const saved = await api.put<Pick<Apartment, "draft">>(
+            `${path}/draft`,
+            body,
+          );
+          if (publish && saved.draft) await api.post(`${path}/draft/publish`);
+        }
+        return { id: apartment._id, publish };
       }
       const created = await api.post<{ apartment: Apartment }>(
         "/apartments",
         body,
       );
-      return created.apartment._id;
+      return { id: created.apartment._id, publish };
     },
     {
-      done: t("Published to the app", "تم النشر في التطبيق"),
-      onDone: (id) => {
+      onDone: ({ id, publish }) => {
+        toast(
+          publish
+            ? t("Published to the app", "تم النشر في التطبيق")
+            : t("Draft saved", "تم حفظ المسودة"),
+        );
         if (!apartment) {
           void navigate(`/apartments/${id}`, { replace: true });
         }
       },
+    },
+  );
+  const discard = useSave(
+    () => api.delete(`/apartments/${apartment?._id}/draft`),
+    {
+      done: t("Draft deleted", "تم حذف المسودة"),
+      onDone: () => apartment && setForm(toForm(apartment)),
     },
   );
   const remove = useSave(() => api.delete(`/apartments/${apartment?._id}`), {
@@ -656,10 +681,29 @@ const Editor = ({ apartment }: { apartment?: Apartment }) => {
       }}
       onSubmit={(event) => {
         event.preventDefault();
-        save.mutate();
+        const button = (event.nativeEvent as SubmitEvent).submitter;
+        save.mutate(button?.getAttribute("value") !== "draft");
       }}
       className="flex flex-col gap-4 lg:gap-6"
     >
+      {draft && (
+        <Notice
+          tone="warning"
+          icon="edit"
+          title={t("A draft is waiting to be published", "توجد مسودة لم تُنشر")}
+          action={
+            <Button
+              small
+              busy={discard.isPending}
+              onClick={() => discard.mutate()}
+            >
+              {t("Delete draft", "حذف المسودة")}
+            </Button>
+          }
+        >
+          {draft.savedBy} · {moment(draft.savedAt)}
+        </Notice>
+      )}
       <div className="lg:hidden">
         <Pills
           value={section}
@@ -700,6 +744,11 @@ const Editor = ({ apartment }: { apartment?: Apartment }) => {
               ? t("Publish changes", "نشر التعديلات")
               : t("Add apartment", "إضافة الشقة")}
           </Button>
+          {apartment && (
+            <Button type="submit" value="draft" busy={save.isPending}>
+              {t("Save draft", "حفظ كمسودة")}
+            </Button>
+          )}
           {apartment && (
             <Button variant="danger" onClick={() => setDeleting(true)}>
               {t("Delete apartment", "حذف الشقة")}
